@@ -1,0 +1,23 @@
+#!/bin/sh
+# Общий хук: не даёт переписать или удалить main/master на GitHub (force-push).
+# Бесплатная замена защиты веток для приватных репозиториев. Обойти: git push --no-verify
+zero=0000000000000000000000000000000000000000
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master) ;;
+    *) continue ;;
+  esac
+  if [ "$local_sha" = "$zero" ]; then
+    echo "Остановлено: удаление ветки ${remote_ref#refs/heads/} на $1."; exit 1
+  fi
+  if [ "$remote_sha" != "$zero" ]; then
+    if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+      echo "Остановлено: на $1 в ${remote_ref#refs/heads/} есть коммиты, которых нет у тебя. Сначала git pull."; exit 1
+    fi
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+      echo "Остановлено: этот push переписал бы историю ${remote_ref#refs/heads/} на $1 (force-push)."; exit 1
+    fi
+  fi
+done
+[ -x "$(git rev-parse --git-dir)/hooks/pre-push" ] && exec "$(git rev-parse --git-dir)/hooks/pre-push" "$@"
+exit 0

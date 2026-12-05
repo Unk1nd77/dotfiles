@@ -1,0 +1,23 @@
+export PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
+export PATH="/opt/homebrew/opt/flex/bin:$PATH"
+export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"
+export PATH="/opt/homebrew/bin:$PATH"
+export IDF_PATH=/Users/dmitriy/downloads/esp/ESP8266_RTOS_SDK
+export PATH=$PATH:/Users/dmitriy/downloads/esp/xtensa-lx106-elf/bin
+export CPPFLAGS="-I/opt/homebrew/opt/ncurses/include"
+export LDFLAGS="-L/opt/homebrew/opt/ncurses/lib"
+export IDF_PATH=/path/to/esp-idf
+export PATH=$PATH:$IDF_PATH/tools
+export IDF_PATH=/Users/dmitriy/Downloads/esp/ESP8266_RTOS_SDK
+export PATH=$PATH:$IDF_PATH/tools
+export CPPFLAGS="-I/opt/homebrew/opt/ncurses/include"
+export LDFLAGS="-L/opt/homebrew/opt/ncurses/lib"
+
+[[ "$TERM_PROGRAM" == "kiro" ]] && . "$(kiro --locate-shell-integration-path zsh)"
+export CPPFLAGS="-I$(brew --prefix ncurses)/include"
+export LDFLAGS="-L$(brew --prefix ncurses)/lib"
+
+# ESP8266 Development Environment
+source /Users/dmitriy/esp/setup_env.sh
+export PATH="/opt/homebrew/opt/openjdk@17/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"

@@ -1,0 +1,36 @@
+#!/bin/sh
+# Общий хук для всех репозиториев (core.hooksPath).
+# Правило владельца: заголовок коммита до 72 знаков, вторая строка пустая, подробности ниже.
+# Обойти один раз: git commit --no-verify
+# Если в репозитории есть свой .git/hooks/commit-msg — он тоже запускается.
+
+msg_file="$1"
+python3 - "$msg_file" <<'PY' || exit 1
+import sys
+lines = [l.rstrip("\n") for l in open(sys.argv[1], encoding="utf-8", errors="replace")]
+lines = [l for l in lines if not l.startswith("#")]
+while lines and not lines[0].strip():
+    lines.pop(0)
+if not lines:
+    sys.exit(0)  # пустое сообщение git отклонит сам
+subject = lines[0]
+problems = []
+if len(subject) > 72:
+    problems.append(f"заголовок {len(subject)} знаков, можно до 72")
+if len(lines) > 1 and lines[1].strip():
+    problems.append("вторая строка должна быть пустой: заголовок, пустая строка, подробности")
+auto = subject.startswith(("Merge ", "Revert ", "fixup! ", "squash! ", "amend! "))
+body = [l for l in lines[2:] if l.strip()]
+if not auto and not body:
+    problems.append("нет тела: ниже пустой строки напиши, зачем и что изменилось")
+if problems:
+    sys.stderr.write("commit-msg: " + "; ".join(problems) + ".\n  " + subject[:100] + "\n"
+                     "  Сократи заголовок, подробности — в тело. Обойти: git commit --no-verify\n")
+    sys.exit(1)
+PY
+
+repo_hook="$(git rev-parse --git-dir)/hooks/commit-msg"
+if [ -x "$repo_hook" ]; then
+  exec "$repo_hook" "$@"
+fi
+exit 0

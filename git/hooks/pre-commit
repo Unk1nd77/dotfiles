@@ -1,0 +1,33 @@
+#!/bin/sh
+# Общий хук для всех репозиториев (core.hooksPath). Не даёт закоммитить секреты.
+# Обойти один раз, если уверен: git commit --no-verify
+bad=0
+# 1. Файлы, которым не место в git
+for f in $(git diff --cached --name-only --diff-filter=A); do
+  case "$f" in
+    *.env.example|*.env.sample|*.env.template) ;;
+    .env|*/.env|.env.*|*/.env.*|*.pem|*.key|*.p12|id_rsa|*/id_rsa|id_ed25519|*/id_ed25519|.git-credentials)
+      echo "Секрет? В коммит попал файл $f"; bad=1 ;;
+  esac
+done
+# 2. Строки, похожие на ключи и токены, в добавленном тексте
+hits=$(git diff --cached -U0 --no-color | grep '^+' | grep -v '^+++' \
+  | grep -E 'sk-ant-[A-Za-z0-9_-]{20,}|sk-(proj-)?[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|xox[bpas]-[0-9A-Za-z-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|[0-9]{8,10}:AA[A-Za-z0-9_-]{33}' \
+  | grep -viE 'fake|example|not-valid|dummy|placeholder|xxxxx')
+if [ -n "$hits" ]; then
+  echo "Похоже на ключ или токен в добавленных строках:"; echo "$hits" | cut -c1-120; bad=1
+fi
+# 3. Автор — владелец (правило: коммиты от Unk1nd77; агенты без подписи коммитили как «Codex»)
+ident=$(git var GIT_AUTHOR_IDENT | sed 's/ [0-9][0-9]* [-+][0-9][0-9]*$//')
+case "$ident" in
+  "Unk1nd77 <d.a.shahov1@gmail.com>") ;;
+  *) echo "Автор коммита «$ident», а по правилу — Unk1nd77 <d.a.shahov1@gmail.com>."
+     echo "Коммить так: git -c user.name=Unk1nd77 -c user.email=d.a.shahov1@gmail.com commit …"; bad=1 ;;
+esac
+if [ $bad = 1 ]; then
+  echo; echo "Коммит остановлен. Секрет убери в .env (он в .gitignore), автора поправь. Если это ложная тревога: git commit --no-verify"
+  exit 1
+fi
+# Хук репозитория, если он есть, тоже запускается
+[ -x "$(git rev-parse --git-dir)/hooks/pre-commit" ] && exec "$(git rev-parse --git-dir)/hooks/pre-commit" "$@"
+exit 0

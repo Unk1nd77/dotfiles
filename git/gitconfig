@@ -1,0 +1,49 @@
+[user]
+	name = Unk1nd77
+	email = d.a.shahov1@gmail.com
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[init]
+	defaultBranch = main
+[core]
+	excludesfile = /Users/dmitriy/.gitignore_global
+	autocrlf = input
+	editor = nano
+	hooksPath = /Users/dmitriy/.config/git/hooks
+[pull]
+	rebase = false
+[fetch]
+	prune = true
+[push]
+	autoSetupRemote = true
+	followTags = true
+[rerere]
+	enabled = true
+[merge]
+	conflictstyle = zdiff3
+[maintenance]
+	repo = /Users/dmitriy/Downloads/StickerWall
+	repo = /Users/dmitriy/Downloads/provodnik
+	repo = /Users/dmitriy/Downloads/mellgen
+	repo = /Users/dmitriy/Downloads/minecraftrustbuild
+	repo = /Users/dmitriy/mindcraft
+	repo = /Users/dmitriy/seeker-craft
+	repo = /Users/dmitriy/Downloads/LastConvoy
+	repo = /Users/dmitriy/Downloads/videogen
+	repo = /Users/dmitriy/Downloads/burmalda
+	repo = /Users/dmitriy/Downloads/provodnik-tests
+	repo = /Users/dmitriy/Downloads/hydra
+	repo = /Users/dmitriy/Downloads/shortgpt
+	repo = /Users/dmitriy/Downloads/videogen-tg
+	repo = /Users/dmitriy/Downloads/videogen-topic-data
+	repo = /Users/dmitriy/Downloads/kermi-moscow-concepts
+[gc]
+	reflogExpire = 180 days
+	reflogExpireUnreachable = 90 days
+[rebase]
+	autoSquash = true
+	updateRefs = true
